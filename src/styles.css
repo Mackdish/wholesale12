@@ -1,0 +1,172 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --shadow-card: 0 1px 2px 0 oklch(0 0 0 / 0.04), 0 1px 3px 0 oklch(0 0 0 / 0.06);
+  --shadow-elevated: 0 4px 20px -4px oklch(0.2 0.05 250 / 0.15);
+}
+
+:root {
+  --radius: 0.625rem;
+  --background: oklch(0.985 0.005 240);
+  --foreground: oklch(0.2 0.04 250);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.04 250);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.04 250);
+  --primary: oklch(0.32 0.09 245);
+  --primary-foreground: oklch(0.98 0.005 240);
+  --secondary: oklch(0.95 0.015 245);
+  --secondary-foreground: oklch(0.28 0.06 250);
+  --muted: oklch(0.96 0.008 240);
+  --muted-foreground: oklch(0.5 0.03 250);
+  --accent: oklch(0.7 0.14 190);
+  --accent-foreground: oklch(0.15 0.04 250);
+  --destructive: oklch(0.58 0.22 27);
+  --destructive-foreground: oklch(0.98 0 0);
+  --success: oklch(0.6 0.15 155);
+  --success-foreground: oklch(0.98 0 0);
+  --warning: oklch(0.75 0.15 75);
+  --warning-foreground: oklch(0.2 0.05 60);
+  --info: oklch(0.62 0.14 240);
+  --info-foreground: oklch(0.98 0 0);
+  --border: oklch(0.9 0.01 245);
+  --input: oklch(0.92 0.01 245);
+  --ring: oklch(0.55 0.1 220);
+  --chart-1: oklch(0.55 0.15 220);
+  --chart-2: oklch(0.65 0.14 190);
+  --chart-3: oklch(0.6 0.15 155);
+  --chart-4: oklch(0.72 0.15 75);
+  --chart-5: oklch(0.58 0.2 27);
+  --sidebar: oklch(0.22 0.05 250);
+  --sidebar-foreground: oklch(0.88 0.02 240);
+  --sidebar-primary: oklch(0.7 0.14 190);
+  --sidebar-primary-foreground: oklch(0.15 0.04 250);
+  --sidebar-accent: oklch(0.28 0.06 250);
+  --sidebar-accent-foreground: oklch(0.98 0.005 240);
+  --sidebar-border: oklch(0.3 0.05 250);
+  --sidebar-ring: oklch(0.6 0.12 200);
+}
+
+.dark {
+  --background: oklch(0.15 0.03 250);
+  --foreground: oklch(0.95 0.01 240);
+  --card: oklch(0.2 0.04 250);
+  --card-foreground: oklch(0.95 0.01 240);
+  --popover: oklch(0.2 0.04 250);
+  --popover-foreground: oklch(0.95 0.01 240);
+  --primary: oklch(0.7 0.14 190);
+  --primary-foreground: oklch(0.15 0.03 250);
+  --secondary: oklch(0.28 0.05 250);
+  --secondary-foreground: oklch(0.95 0.01 240);
+  --muted: oklch(0.25 0.04 250);
+  --muted-foreground: oklch(0.7 0.02 250);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    border-color: var(--color-border);
+  }
+  html {
+    min-width: 320px;
+    width: 100%;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    min-width: 320px;
+    width: 100%;
+    min-height: 100vh;
+    margin: 0;
+    overflow-x: clip;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+  #root, main, main > div, [data-radix-popper-content-wrapper] {
+    min-width: 0;
+    max-width: 100%;
+  }
+  h1, h2, h3, h4 { letter-spacing: -0.02em; }
+  img, video, canvas, svg { max-width: 100%; }
+  input, select, textarea, button { max-width: 100%; }
+  input, select, textarea { min-width: 0; }
+  pre, code { overflow-wrap: anywhere; }
+}
+
+@media (max-width: 639px) {
+  /* Keep fixed-width controls and content within the mobile viewport. */
+  main .w-64 { width: 100%; }
+  main [class*="grid-cols-"] { min-width: 0; }
+  main table { min-width: 36rem; }
+  main [role="dialog"] {
+    max-width: calc(100vw - 1rem);
+    max-height: calc(100dvh - 1rem);
+    overflow-y: auto;
+  }
+  main .flex.items-center.justify-between,
+  main .flex.items-start.justify-between {
+    flex-wrap: wrap;
+  }
+  main button, main [role="button"] { touch-action: manipulation; }
+}
+
+@media (min-width: 640px) and (max-width: 767px) {
+  main table { min-width: 40rem; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white !important; }
+}

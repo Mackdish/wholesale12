@@ -1,0 +1,1 @@
+- [x] Enable deleting data (Admin + Manager)
