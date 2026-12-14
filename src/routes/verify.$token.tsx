@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import { verifyReceiptToken } from "@/lib/api.functions";
 import { Card } from "@/components/ui/card";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import { CheckCircle2, XCircle, ShieldCheck } from "lucide-react";
@@ -23,13 +24,10 @@ type Verification = {
 
 function VerifyReceiptPage() {
   const { token } = Route.useParams();
+  const verify = useServerFn(verifyReceiptToken);
   const { data, isLoading, isError } = useQuery({
     queryKey: ["verify-receipt", token],
-    queryFn: async () => {
-      const { data, error } = await (supabase as any).rpc("verify_receipt", { _token: token });
-      if (error) throw error;
-      return (data?.[0] ?? null) as Verification | null;
-    },
+    queryFn: () => verify({ data: { token } }),
     retry: false,
   });
 
