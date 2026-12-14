@@ -55,6 +55,7 @@ export const verifyReceiptToken = createServerFn({ method: "GET" })
   .inputValidator((data: { token: string }) => data)
   .handler(async ({ data }) => {
     try {
+      if (typeof data.token !== "string" || data.token.length > 4096) return null;
       const [payload, signature, extra] = data.token.split(".");
       if (!payload || !signature || extra) return null;
       const expected = await signReceiptPayload(payload);
