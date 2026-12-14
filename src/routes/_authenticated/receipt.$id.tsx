@@ -27,9 +27,8 @@ function ReceiptPage() {
   if (!data?.sale) return <div className="p-6">Loading receipt…</div>;
   const { sale, items, settings } = data;
   const currency = settings?.currency ?? "KES";
-  const verificationToken = (sale as typeof sale & { receipt_verification_token?: string }).receipt_verification_token;
-  const verificationUrl = verificationToken
-    ? `${window.location.origin}/verify/${verificationToken}`
+  const verificationUrl = data.verificationToken
+    ? `${window.location.origin}/verify/${data.verificationToken}`
     : null;
 
   return (
