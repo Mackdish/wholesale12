@@ -57,7 +57,7 @@ function VerifyReceiptPage() {
               <div className="flex justify-between gap-4"><span className="text-muted-foreground">Amount</span><span className="font-semibold">{formatMoney(data.total)}</span></div>
               <div className="flex justify-between gap-4"><span className="text-muted-foreground">Status</span><span className="capitalize">{data.status}</span></div>
             </div>
-            <p className="text-xs text-muted-foreground">This receipt matches a completed transaction recorded in the system.</p>
+            <p className="text-xs text-muted-foreground">The receipt details are authentic and have not been altered since they were issued. Later refunds or cancellations are not reflected here.</p>
           </>
         )}
       </Card>
