@@ -1,6 +1,84 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireAuth } from "@/lib/auth.middleware";
 
+
+/** Receipt QR signing helpers. The secret must only exist in the server runtime. */
+type ReceiptVerificationClaims = {
+  v: 1;
+  id: string;
+  receipt_no: string;
+  sale_date: string;
+  total: number;
+  status: string;
+  business_name: string | null;
+};
+
+function receiptQrSecret(): string {
+  const secret = typeof process !== "undefined" ? process.env.RECEIPT_QR_SECRET : undefined;
+  if (!secret || secret.length < 32) {
+    throw new Error("RECEIPT_QR_SECRET must be configured with at least 32 characters.");
+  }
+  return secret;
+}
+
+function base64UrlEncode(bytes: Uint8Array): string {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+function base64UrlDecode(value: string): Uint8Array {
+  const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
+  const binary = atob(normalized + "=".repeat((4 - (normalized.length % 4)) % 4));
+  return Uint8Array.from(binary, (character) => character.charCodeAt(0));
+}
+
+async function signReceiptPayload(payload: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(receiptQrSecret()),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const signature = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payload));
+  return base64UrlEncode(new Uint8Array(signature));
+}
+
+async function createReceiptVerificationToken(claims: ReceiptVerificationClaims): Promise<string> {
+  const payload = base64UrlEncode(new TextEncoder().encode(JSON.stringify(claims)));
+  return `${payload}.${await signReceiptPayload(payload)}`;
+}
+
+/** Public verification: validates the signed receipt snapshot without a schema change or database access. */
+export const verifyReceiptToken = createServerFn({ method: "GET" })
+  .inputValidator((data: { token: string }) => data)
+  .handler(async ({ data }) => {
+    try {
+      if (typeof data.token !== "string" || data.token.length > 4096) return null;
+      const [payload, signature, extra] = data.token.split(".");
+      if (!payload || !signature || extra) return null;
+      const expected = await signReceiptPayload(payload);
+      const suppliedBytes = base64UrlDecode(signature);
+      const expectedBytes = base64UrlDecode(expected);
+      if (suppliedBytes.length !== expectedBytes.length) return null;
+      let mismatch = 0;
+      for (let i = 0; i < suppliedBytes.length; i++) mismatch |= suppliedBytes[i] ^ expectedBytes[i];
+      if (mismatch !== 0) return null;
+      const claims = JSON.parse(new TextDecoder().decode(base64UrlDecode(payload))) as ReceiptVerificationClaims;
+      if (claims.v !== 1 || !claims.id || !claims.receipt_no || claims.status !== "completed") return null;
+      return {
+        receipt_no: claims.receipt_no,
+        sale_date: claims.sale_date,
+        total: claims.total,
+        status: claims.status,
+        business_name: claims.business_name,
+      };
+    } catch {
+      return null;
+    }
+  });
+
 /** Dashboard stats */
 export const getDashboardStats = createServerFn({ method: "GET" })
   .middleware([requireAuth])
@@ -126,7 +204,18 @@ export const getSaleWithItems = createServerFn({ method: "GET" })
       context.supabase.from("sale_items").select("*").eq("sale_id", data.id),
       context.supabase.from("settings").select("*").eq("id", 1).single(),
     ]);
-    return { sale, items: items ?? [], settings };
+    const verificationToken = sale?.status === "completed"
+      ? await createReceiptVerificationToken({
+          v: 1,
+          id: sale.id,
+          receipt_no: sale.receipt_no,
+          sale_date: sale.sale_date,
+          total: Number(sale.total),
+          status: sale.status,
+          business_name: settings?.business_name ?? null,
+        })
+      : null;
+    return { sale, items: items ?? [], settings, verificationToken };
   });
 
 /** Get current user roles */
