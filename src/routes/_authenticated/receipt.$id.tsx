@@ -96,8 +96,20 @@ function ReceiptPage() {
           {Number(sale.balance_due) > 0 && <div className="flex justify-between text-destructive"><span>Balance due</span><span>{formatMoney(sale.balance_due, currency)}</span></div>}
         </div>
 
-        <div className="text-center text-sm text-muted-foreground mt-6 pt-4 border-t">
-          {settings?.receipt_footer}
+        <div className="mt-6 pt-4 border-t flex flex-col items-center gap-2 text-center">
+          {verificationUrl && (
+            <>
+              <img
+                src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=8&data=${encodeURIComponent(verificationUrl)}`}
+                alt="Scan to verify this receipt"
+                width={144}
+                height={144}
+                className="h-36 w-36"
+              />
+              <p className="text-xs text-muted-foreground">Scan to verify this receipt</p>
+            </>
+          )}
+          <div className="text-center text-sm text-muted-foreground">{settings?.receipt_footer}</div>
         </div>
       </Card>
     </div>
